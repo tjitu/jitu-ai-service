@@ -1,11 +1,11 @@
 import type { Difficulty } from "../../generated/prisma/client";
-import { MockQuestionReviewProvider } from "./mock-question-review.provider";
-import { MockQuestionProvider } from "./mock-question.provider";
+import { DemoQuestionReviewProvider } from "./demo-question-review.provider";
+import { DemoQuestionProvider } from "./demo-question.provider";
 
-describe("MockQuestionReviewProvider", () => {
+describe("DemoQuestionReviewProvider", () => {
   it("auto-approves valid generated drafts with review usage", async () => {
-    const questionProvider = new MockQuestionProvider();
-    const reviewProvider = new MockQuestionReviewProvider();
+    const questionProvider = new DemoQuestionProvider();
+    const reviewProvider = new DemoQuestionReviewProvider();
     const [draft] = await questionProvider.generateQuestions({
       batchId: "batch-1",
       tryoutId: "tryout-1",
@@ -34,7 +34,7 @@ describe("MockQuestionReviewProvider", () => {
     });
 
     expect(review.approved).toBe(true);
-    expect(review.qcNotes).toContain("AI review mock");
+    expect(review.qcNotes).toContain("AI review");
     expect(review.usage.operation).toBe("question_review");
   });
 });

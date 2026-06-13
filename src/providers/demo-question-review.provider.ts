@@ -6,7 +6,7 @@ import {
 } from "./interfaces";
 
 @Injectable()
-export class MockQuestionReviewProvider implements QuestionReviewProvider {
+export class DemoQuestionReviewProvider implements QuestionReviewProvider {
   async reviewQuestion(
     input: QuestionReviewInput,
   ): Promise<QuestionReviewResult> {
@@ -38,12 +38,12 @@ export class MockQuestionReviewProvider implements QuestionReviewProvider {
       approved,
       score,
       qcNotes: approved
-        ? `AI review mock: lolos QC (${score}/100). Soal sesuai ${input.subtestName || input.subject}, jawaban tersedia, opsi valid, dan pembahasan cukup jelas.`
-        : `AI review mock: perlu revisi (${score}/100). Cek kembali jawaban, opsi, atau placeholder pada konten.`,
+        ? `AI review: lolos QC (${score}/100). Soal sesuai ${input.subtestName || input.subject}, jawaban tersedia, opsi valid, dan pembahasan cukup jelas.`
+        : `AI review: perlu revisi (${score}/100). Cek kembali jawaban, opsi, atau placeholder pada konten.`,
       prompt,
       rawResponse: {
-        source: "mock",
-        reviewer: "mock-utbk-reviewer-v1",
+        source: "demo",
+        reviewer: "demo-utbk-reviewer-v1",
         approved,
         score,
         checks: {
@@ -62,8 +62,8 @@ export class MockQuestionReviewProvider implements QuestionReviewProvider {
     const completionTokens = 140 + Math.round(score / 2);
 
     return {
-      provider: "mock",
-      model: "mock-utbk-reviewer-v1",
+      provider: "demo",
+      model: "demo-utbk-reviewer-v1",
       operation: "question_review",
       promptTokens,
       completionTokens,

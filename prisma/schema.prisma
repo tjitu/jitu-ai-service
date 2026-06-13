@@ -79,7 +79,7 @@ model GenerationBatch {
   includeVideos  Boolean        @default(false)
   videoStrategy  VideoStrategy?
   status         BatchStatus    @default(DRAFT)
-  provider       String         @default("mock")
+  provider       String         @default("demo")
   requestedCount Int            @default(0)
   completedCount Int            @default(0)
   failedCount    Int            @default(0)

@@ -15,7 +15,7 @@ const difficultyLabels: Record<Difficulty, string> = {
   HARD: "sulit",
 };
 
-interface MockScenario {
+interface DemoScenario {
   stimulus: string;
   question: string;
   options: string[];
@@ -27,7 +27,7 @@ interface MockScenario {
 }
 
 @Injectable()
-export class MockQuestionProvider implements QuestionProvider {
+export class DemoQuestionProvider implements QuestionProvider {
   async generateQuestions(
     input: QuestionGenerationInput,
   ): Promise<GeneratedQuestionDraft[]> {
@@ -59,7 +59,7 @@ export class MockQuestionProvider implements QuestionProvider {
       videoPrompt: this.createVideoPrompt(input, order),
       prompt: this.createPrompt(input, order, type),
       rawResponse: {
-        source: "mock",
+        source: "demo",
         order,
         type,
         subtestName: input.subtestName,
@@ -127,7 +127,7 @@ export class MockQuestionProvider implements QuestionProvider {
   private createScenario(
     input: QuestionGenerationInput,
     order: number,
-  ): MockScenario {
+  ): DemoScenario {
     const variant = (order - 1) % 5;
 
     if (input.subtestName === "PU") {
@@ -161,7 +161,7 @@ export class MockQuestionProvider implements QuestionProvider {
     input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const names = ["Raka", "Nadia", "Bima", "Sinta", "Tio"];
     const a = 3 + order;
     const b = 2 + (order % 4);
@@ -284,7 +284,7 @@ export class MockQuestionProvider implements QuestionProvider {
     input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const topics = [
       "literasi digital",
       "transportasi publik",
@@ -403,7 +403,7 @@ export class MockQuestionProvider implements QuestionProvider {
     _input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const subject = [
       "laporan kegiatan",
       "artikel sekolah",
@@ -516,7 +516,7 @@ export class MockQuestionProvider implements QuestionProvider {
     _input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const a = 8 + order;
     const b = 3 + (order % 5);
 
@@ -639,7 +639,7 @@ export class MockQuestionProvider implements QuestionProvider {
     _input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const themes = [
       "bank sampah sekolah",
       "taman baca warga",
@@ -756,7 +756,7 @@ export class MockQuestionProvider implements QuestionProvider {
     _input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const places = [
       "community library",
       "school canteen",
@@ -873,7 +873,7 @@ export class MockQuestionProvider implements QuestionProvider {
     _input: QuestionGenerationInput,
     order: number,
     variant: number,
-  ): MockScenario {
+  ): DemoScenario {
     const n = 5 + (order % 6);
 
     if (variant === 0) {
@@ -990,7 +990,7 @@ export class MockQuestionProvider implements QuestionProvider {
   }
 
   private createOptions(
-    scenario: MockScenario,
+    scenario: DemoScenario,
     order: number,
   ): GeneratedQuestionOption[] {
     const correctContent = scenario.options[scenario.correctIndex];
@@ -1027,7 +1027,7 @@ export class MockQuestionProvider implements QuestionProvider {
   private createImagePrompt(
     input: QuestionGenerationInput,
     order: number,
-    scenario: MockScenario,
+    scenario: DemoScenario,
   ) {
     return `Infografik edukatif ${input.subtestName} nomor ${order}: ${scenario.question}`;
   }
@@ -1049,8 +1049,8 @@ export class MockQuestionProvider implements QuestionProvider {
     const completionTokens = 430 + order * 13 + (subtestWeight % 29);
 
     return {
-      provider: "mock",
-      model: "mock-utbk-generator-v2",
+      provider: "demo",
+      model: "demo-utbk-generator-v2",
       operation,
       promptTokens,
       completionTokens,

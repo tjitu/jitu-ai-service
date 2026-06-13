@@ -39,7 +39,7 @@ CREATE TABLE "GenerationBatch" (
     "includeVideos" BOOLEAN NOT NULL DEFAULT false,
     "videoStrategy" "VideoStrategy",
     "status" "BatchStatus" NOT NULL DEFAULT 'DRAFT',
-    "provider" TEXT NOT NULL DEFAULT 'mock',
+    "provider" TEXT NOT NULL DEFAULT 'demo',
     "requestedCount" INTEGER NOT NULL DEFAULT 0,
     "completedCount" INTEGER NOT NULL DEFAULT 0,
     "failedCount" INTEGER NOT NULL DEFAULT 0,

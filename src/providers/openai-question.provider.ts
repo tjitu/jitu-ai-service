@@ -11,7 +11,7 @@ export class OpenAIQuestionProvider implements QuestionProvider {
     _input: QuestionGenerationInput,
   ): Promise<GeneratedQuestionDraft[]> {
     throw new NotImplementedException(
-      "OpenAIQuestionProvider is scaffolded but not configured yet. Use AI_PROVIDER=mock for demo mode.",
+      "OpenAIQuestionProvider is scaffolded but not configured yet. Use AI_PROVIDER=demo for demo mode.",
     );
   }
 }

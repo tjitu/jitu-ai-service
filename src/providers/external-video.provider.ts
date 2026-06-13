@@ -11,7 +11,7 @@ export class ExternalVideoProvider implements VideoProvider {
     _input: VideoGenerationInput,
   ): Promise<GeneratedAsset> {
     throw new NotImplementedException(
-      "ExternalVideoProvider is scaffolded but not configured yet. Use AI_PROVIDER=mock for demo mode.",
+      "ExternalVideoProvider is scaffolded but not configured yet. Use AI_PROVIDER=demo for demo mode.",
     );
   }
 }

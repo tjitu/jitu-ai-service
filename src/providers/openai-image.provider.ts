@@ -11,7 +11,7 @@ export class OpenAIImageProvider implements ImageProvider {
     _input: AssetGenerationInput,
   ): Promise<GeneratedAsset> {
     throw new NotImplementedException(
-      "OpenAIImageProvider is scaffolded but not configured yet. Use AI_PROVIDER=mock for demo mode.",
+      "OpenAIImageProvider is scaffolded but not configured yet. Use AI_PROVIDER=demo for demo mode.",
     );
   }
 }

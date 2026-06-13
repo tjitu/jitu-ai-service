@@ -30,15 +30,16 @@ export class HealthController {
       database = "unavailable";
     }
 
-    const provider = this.configService.get("AI_PROVIDER") || "mock";
+    const provider = this.configService.get("AI_PROVIDER") || "demo";
+    const isDemo = provider === "demo";
 
     return {
       status: database === "ok" ? "ok" : "degraded",
       service: "jitu-ai-service",
       database,
       provider,
-      isMock: provider === "mock",
-      mockAssetMode: this.configService.get("MOCK_ASSET_MODE") || null,
+      isDemo,
+      demoAssetMode: this.configService.get("DEMO_ASSET_MODE") || null,
       timestamp: new Date().toISOString(),
     };
   }

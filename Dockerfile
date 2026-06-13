@@ -14,6 +14,7 @@ RUN pnpm build
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+ENV APP_ENTRY=main
 RUN corepack enable
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
@@ -21,4 +22,4 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/generated ./generated
 EXPOSE 3010
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "node dist/${APP_ENTRY}.js"]

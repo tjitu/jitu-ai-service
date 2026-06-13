@@ -20,7 +20,8 @@ export class BatchesService {
   ) {}
 
   async createBatch(dto: CreateBatchDto) {
-    const provider = this.configService.get("AI_PROVIDER") || "mock";
+    const provider = this.configService.get("AI_PROVIDER") || "demo";
+    const isDemoProvider = provider === "demo";
     const totalQuestions =
       dto.subtestPlans?.reduce((sum, plan) => sum + plan.totalQuestions, 0) ||
       dto.totalQuestions;
@@ -45,8 +46,8 @@ export class BatchesService {
         videoStrategy: dto.videoStrategy,
         provider,
         metadata: {
-          demo: provider === "mock",
-          mockAssetMode: this.configService.get("MOCK_ASSET_MODE") || null,
+          demo: isDemoProvider,
+          demoAssetMode: this.configService.get("DEMO_ASSET_MODE") || null,
           packageMode: dto.packageMode || null,
           subtestPlans: dto.subtestPlans || null,
         } as Prisma.InputJsonValue,
@@ -119,7 +120,9 @@ export class BatchesService {
       },
     });
 
-    if ((this.configService.get("AI_PROVIDER") || "mock") === "mock") {
+    const provider = this.configService.get("AI_PROVIDER") || "demo";
+
+    if (provider === "demo") {
       await this.pipelineService.generateBatch(id, job.id);
     } else {
       await this.prisma.generationBatch.update({

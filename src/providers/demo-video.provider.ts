@@ -7,23 +7,23 @@ import {
 } from "./interfaces";
 
 @Injectable()
-export class MockVideoProvider implements VideoProvider {
+export class DemoVideoProvider implements VideoProvider {
   constructor(private readonly configService: ConfigService) {}
 
   async generateSolutionVideo(
     input: VideoGenerationInput,
   ): Promise<GeneratedAsset> {
-    const mode = this.configService.get("MOCK_ASSET_MODE") || "placeholder";
+    const mode = this.configService.get("DEMO_ASSET_MODE") || "placeholder";
     const secureUrl =
       mode === "placeholder"
         ? "https://res.cloudinary.com/demo/video/upload/dog.mp4"
-        : `mock://video/${input.draftId}`;
+        : `demo://video/${input.draftId}`;
 
     return {
-      provider: "mock",
+      provider: "demo",
       sourceUrl: secureUrl,
       secureUrl,
-      publicId: `mock/solutions/${input.draftId}`,
+      publicId: `demo/solutions/${input.draftId}`,
       resourceType: "video",
       format: "mp4",
       bytes: 1850000,
@@ -37,8 +37,8 @@ export class MockVideoProvider implements VideoProvider {
         demo: true,
       },
       usage: {
-        provider: "mock",
-        model: "mock-video-placeholder-v1",
+        provider: "demo",
+        model: "demo-video-placeholder-v1",
         operation: "video_generation",
         promptTokens: 180,
         completionTokens: 0,

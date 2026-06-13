@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ExternalVideoProvider } from "./external-video.provider";
-import { MockImageProvider } from "./mock-image.provider";
-import { MockQuestionReviewProvider } from "./mock-question-review.provider";
-import { MockQuestionProvider } from "./mock-question.provider";
-import { MockVideoProvider } from "./mock-video.provider";
+import { DemoImageProvider } from "./demo-image.provider";
+import { DemoQuestionReviewProvider } from "./demo-question-review.provider";
+import { DemoQuestionProvider } from "./demo-question.provider";
+import { DemoVideoProvider } from "./demo-video.provider";
 import { OpenAIImageProvider } from "./openai-image.provider";
 import { OpenAIQuestionReviewProvider } from "./openai-question-review.provider";
 import { OpenAIQuestionProvider } from "./openai-question.provider";
@@ -17,65 +17,65 @@ import {
 
 @Module({
   providers: [
-    MockQuestionProvider,
-    MockQuestionReviewProvider,
-    MockImageProvider,
-    MockVideoProvider,
+    DemoQuestionProvider,
+    DemoQuestionReviewProvider,
+    DemoImageProvider,
+    DemoVideoProvider,
     OpenAIQuestionProvider,
     OpenAIQuestionReviewProvider,
     OpenAIImageProvider,
     ExternalVideoProvider,
     {
       provide: QUESTION_PROVIDER,
-      inject: [ConfigService, MockQuestionProvider, OpenAIQuestionProvider],
+      inject: [ConfigService, DemoQuestionProvider, OpenAIQuestionProvider],
       useFactory: (
         configService: ConfigService,
-        mockProvider: MockQuestionProvider,
+        demoProvider: DemoQuestionProvider,
         openAiProvider: OpenAIQuestionProvider,
       ) =>
         configService.get("AI_PROVIDER") === "openai"
           ? openAiProvider
-          : mockProvider,
+          : demoProvider,
     },
     {
       provide: QUESTION_REVIEW_PROVIDER,
       inject: [
         ConfigService,
-        MockQuestionReviewProvider,
+        DemoQuestionReviewProvider,
         OpenAIQuestionReviewProvider,
       ],
       useFactory: (
         configService: ConfigService,
-        mockProvider: MockQuestionReviewProvider,
+        demoProvider: DemoQuestionReviewProvider,
         openAiProvider: OpenAIQuestionReviewProvider,
       ) =>
         configService.get("AI_PROVIDER") === "openai"
           ? openAiProvider
-          : mockProvider,
+          : demoProvider,
     },
     {
       provide: IMAGE_PROVIDER,
-      inject: [ConfigService, MockImageProvider, OpenAIImageProvider],
+      inject: [ConfigService, DemoImageProvider, OpenAIImageProvider],
       useFactory: (
         configService: ConfigService,
-        mockProvider: MockImageProvider,
+        demoProvider: DemoImageProvider,
         openAiProvider: OpenAIImageProvider,
       ) =>
         configService.get("AI_PROVIDER") === "openai"
           ? openAiProvider
-          : mockProvider,
+          : demoProvider,
     },
     {
       provide: VIDEO_PROVIDER,
-      inject: [ConfigService, MockVideoProvider, ExternalVideoProvider],
+      inject: [ConfigService, DemoVideoProvider, ExternalVideoProvider],
       useFactory: (
         configService: ConfigService,
-        mockProvider: MockVideoProvider,
+        demoProvider: DemoVideoProvider,
         externalProvider: ExternalVideoProvider,
       ) =>
         configService.get("AI_PROVIDER") === "external"
           ? externalProvider
-          : mockProvider,
+          : demoProvider,
     },
   ],
   exports: [

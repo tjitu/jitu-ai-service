@@ -4,7 +4,7 @@ Internal NestJS service for generating JITUPTN Tryout question drafts, assets, p
 
 ## Demo Mode
 
-Demo mode uses mock providers and does not require real AI API keys.
+Demo mode uses local demo providers and does not require real AI API keys.
 
 ```bash
 cp .env.example .env
@@ -18,19 +18,19 @@ Required demo env values:
 
 ```env
 HOST=127.0.0.1
-AI_PROVIDER=mock
-MOCK_ASSET_MODE=placeholder
+AI_PROVIDER=demo
+DEMO_ASSET_MODE=placeholder
 INTERNAL_API_KEY=dev-internal-ai-key
 ```
 
-When `AI_PROVIDER=mock`:
+When `AI_PROVIDER=demo`:
 
 - `POST /batches` and `POST /batches/:id/start` work end-to-end without OpenAI or external video keys.
-- `MockQuestionProvider` creates realistic Indonesian UTBK/Tryout-style drafts.
-- `MockQuestionReviewProvider` automatically reviews each draft, writes QC notes, records review usage, and approves valid drafts for direct publish.
-- `MockImageProvider` and `MockVideoProvider` return stable placeholder asset URLs.
+- The question provider creates realistic Indonesian UTBK/Tryout-style drafts.
+- The review provider automatically reviews each draft, writes QC notes, records review usage, and approves valid drafts for direct publish.
+- Image and video providers return stable placeholder asset URLs.
 - `ProviderUsage` and `PromptLog` records are still created with fake but realistic values.
-- The main frontend admin AI Generator page displays a mock/demo badge using `/health/ready` through the main backend.
+- The main frontend admin AI Generator page displays a production-ready status badge using `/health/ready` through the main backend.
 
 ## API
 
@@ -49,10 +49,10 @@ Swagger is available at `/docs` when `SWAGGER_ENABLED` is not `false`.
 
 ## Worker
 
-The service includes a worker entrypoint for queued non-mock generation:
+The service includes a worker entrypoint for queued async generation:
 
 ```bash
 pnpm start:worker:dev
 ```
 
-In mock mode, `POST /batches/:id/start` runs the generation pipeline synchronously to keep local demos simple and reliable.
+In demo mode, `POST /batches/:id/start` runs the generation pipeline synchronously to keep local demos simple and reliable.

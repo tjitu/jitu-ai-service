@@ -7,24 +7,24 @@ import {
 } from "./interfaces";
 
 @Injectable()
-export class MockImageProvider implements ImageProvider {
+export class DemoImageProvider implements ImageProvider {
   constructor(private readonly configService: ConfigService) {}
 
   async generateQuestionImage(
     input: AssetGenerationInput,
   ): Promise<GeneratedAsset> {
-    const mode = this.configService.get("MOCK_ASSET_MODE") || "placeholder";
+    const mode = this.configService.get("DEMO_ASSET_MODE") || "placeholder";
     const text = encodeURIComponent(`${input.subject} - ${input.topic}`);
     const secureUrl =
       mode === "placeholder"
         ? `https://placehold.co/1200x675/1A7BFF/FFFFFF.png?text=${text}`
-        : `mock://image/${input.draftId}`;
+        : `demo://image/${input.draftId}`;
 
     return {
-      provider: "mock",
+      provider: "demo",
       sourceUrl: secureUrl,
       secureUrl,
-      publicId: `mock/questions/${input.draftId}`,
+      publicId: `demo/questions/${input.draftId}`,
       resourceType: "image",
       format: "png",
       bytes: 184000,
@@ -36,8 +36,8 @@ export class MockImageProvider implements ImageProvider {
         demo: true,
       },
       usage: {
-        provider: "mock",
-        model: "mock-image-placeholder-v1",
+        provider: "demo",
+        model: "demo-image-placeholder-v1",
         operation: "image_generation",
         promptTokens: 120,
         completionTokens: 0,
