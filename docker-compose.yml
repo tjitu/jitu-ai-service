@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: jitu_ai
+      POSTGRES_USER: jitu_ai
+      POSTGRES_PASSWORD: jitu_ai
+    ports:
+      - "5434:5432"
+    volumes:
+      - jitu-ai-postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - jitu-ai-redis:/data
+
+volumes:
+  jitu-ai-postgres:
+  jitu-ai-redis:
