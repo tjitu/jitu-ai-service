@@ -6,7 +6,7 @@ Target production shape:
 - AI service database: Supabase Postgres
 - Assets: Cloudinary
 - Worker entrypoint: same container image with `APP_ENTRY=worker`
-- OpenAI providers: skipped for now; use `AI_PROVIDER=demo` until enabled.
+- AI provider: OpenAI in production. Demo providers are local-only.
 
 ## Required Environment
 
@@ -18,8 +18,12 @@ For the API service:
 - `PORT=8080`
 - `DATABASE_URL=postgresql://...?schema=jitu_ai&sslmode=require`
 - `INTERNAL_API_KEY` must match backend `AI_SERVICE_INTERNAL_API_KEY`
-- `AI_PROVIDER=demo`
-- `DEMO_ASSET_MODE=placeholder`
+- `AI_PROVIDER=openai`
+- `AI_GENERATION_MODE=sync`
+- `OPENAI_API_KEY`
+- `OPENAI_TEXT_MODEL`
+- `OPENAI_REVIEW_MODEL`
+- `OPENAI_IMAGE_MODEL`
 - `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - `REDIS_URL` for BullMQ queue support
 
@@ -44,6 +48,12 @@ GCP_SERVICE_ACCOUNT=github-deploy@your-gcp-project-id.iam.gserviceaccount.com
 ARTIFACT_REGISTRY_REPOSITORY=jitu
 AI_CLOUD_RUN_SERVICE=jitu-ai-service
 BACKEND_URL=https://YOUR_BACKEND_CLOUD_RUN_URL
+OPENAI_TEXT_MODEL=gpt-4.1-mini
+OPENAI_REVIEW_MODEL=gpt-4.1-mini
+OPENAI_IMAGE_MODEL=gpt-image-1-mini
+OPENAI_TEXT_INPUT_COST_PER_1M=0
+OPENAI_TEXT_OUTPUT_COST_PER_1M=0
+OPENAI_IMAGE_COST_USD=0
 ```
 
 Required GCP Secret Manager secrets:
@@ -52,12 +62,15 @@ Required GCP Secret Manager secrets:
 ai-database-url
 ai-redis-url
 ai-internal-api-key
+openai-api-key
 cloudinary-cloud-name
 cloudinary-api-key
 cloudinary-api-secret
 ```
 
 The value of `ai-internal-api-key` must be exactly the same secret used by the backend as `AI_SERVICE_INTERNAL_API_KEY`.
+
+Production batches must use `AI_PROVIDER=openai`. Do not set `AI_PROVIDER=demo` in production. `AI_GENERATION_MODE=sync` keeps Cloud Run production usable before a dedicated BullMQ worker is deployed. If videos are requested while using OpenAI, generation currently fails fast instead of silently returning demo video placeholders; keep `includeVideos=false` until a production video provider is configured.
 
 ## Supabase Database
 
@@ -93,6 +106,7 @@ For a future async worker:
 - Deploy the same image with `APP_ENTRY=worker`
 - Set `REDIS_URL` to a managed Redis instance
 - Use the same `DATABASE_URL` and provider env as the API service
+- Change API `AI_GENERATION_MODE` to `queue`
 
 ## Build And Deploy API
 
@@ -125,4 +139,4 @@ gcloud run jobs create jitu-ai-worker \
   --set-env-vars APP_ENTRY=worker
 ```
 
-Demo mode currently runs generation synchronously from `POST /batches/:id/start`, so the worker is optional for local/demo mode.
+Local demo mode can still run generation synchronously from `POST /batches/:id/start`, but production should keep provider settings on OpenAI.

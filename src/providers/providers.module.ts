@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { CloudinaryModule } from "../cloudinary/cloudinary.module";
 import { ExternalVideoProvider } from "./external-video.provider";
 import { DemoImageProvider } from "./demo-image.provider";
 import { DemoQuestionReviewProvider } from "./demo-question-review.provider";
@@ -8,6 +9,7 @@ import { DemoVideoProvider } from "./demo-video.provider";
 import { OpenAIImageProvider } from "./openai-image.provider";
 import { OpenAIQuestionReviewProvider } from "./openai-question-review.provider";
 import { OpenAIQuestionProvider } from "./openai-question.provider";
+import { OpenAIVideoProvider } from "./openai-video.provider";
 import {
   IMAGE_PROVIDER,
   QUESTION_PROVIDER,
@@ -16,6 +18,7 @@ import {
 } from "./provider.tokens";
 
 @Module({
+  imports: [CloudinaryModule],
   providers: [
     DemoQuestionProvider,
     DemoQuestionReviewProvider,
@@ -24,6 +27,7 @@ import {
     OpenAIQuestionProvider,
     OpenAIQuestionReviewProvider,
     OpenAIImageProvider,
+    OpenAIVideoProvider,
     ExternalVideoProvider,
     {
       provide: QUESTION_PROVIDER,
@@ -67,15 +71,23 @@ import {
     },
     {
       provide: VIDEO_PROVIDER,
-      inject: [ConfigService, DemoVideoProvider, ExternalVideoProvider],
+      inject: [
+        ConfigService,
+        DemoVideoProvider,
+        ExternalVideoProvider,
+        OpenAIVideoProvider,
+      ],
       useFactory: (
         configService: ConfigService,
         demoProvider: DemoVideoProvider,
         externalProvider: ExternalVideoProvider,
+        openAiProvider: OpenAIVideoProvider,
       ) =>
-        configService.get("AI_PROVIDER") === "external"
-          ? externalProvider
-          : demoProvider,
+        configService.get("AI_PROVIDER") === "openai"
+          ? openAiProvider
+          : configService.get("AI_PROVIDER") === "external"
+            ? externalProvider
+            : demoProvider,
     },
   ],
   exports: [

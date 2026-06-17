@@ -122,7 +122,11 @@ export class BatchesService {
 
     const provider = this.configService.get("AI_PROVIDER") || "demo";
 
-    if (provider === "demo") {
+    const generationMode =
+      this.configService.get("AI_GENERATION_MODE") ||
+      (provider === "demo" ? "sync" : "queue");
+
+    if (generationMode === "sync") {
       await this.pipelineService.generateBatch(id, job.id);
     } else {
       await this.prisma.generationBatch.update({
