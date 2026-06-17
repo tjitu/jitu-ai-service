@@ -16,7 +16,7 @@ For the API service:
 
 - `HOST=0.0.0.0`
 - `PORT=8080`
-- `DATABASE_URL=postgresql://...sslmode=require`
+- `DATABASE_URL=postgresql://...?schema=jitu_ai&sslmode=require`
 - `INTERNAL_API_KEY` must match backend `AI_SERVICE_INTERNAL_API_KEY`
 - `AI_PROVIDER=demo`
 - `DEMO_ASSET_MODE=placeholder`
@@ -58,6 +58,25 @@ cloudinary-api-secret
 ```
 
 The value of `ai-internal-api-key` must be exactly the same secret used by the backend as `AI_SERVICE_INTERNAL_API_KEY`.
+
+## Supabase Database
+
+Use the same Supabase project as the backend if preferred, but keep the AI service tables in a separate Postgres schema.
+
+Run this once in Supabase SQL Editor:
+
+```sql
+create schema if not exists jitu_backend;
+create schema if not exists jitu_ai;
+```
+
+AI service production `DATABASE_URL` should point to the AI schema:
+
+```text
+postgresql://USER:PASSWORD@HOST:PORT/postgres?schema=jitu_ai&sslmode=require
+```
+
+Use Supabase's direct connection string for Prisma migrations when possible. If the deployment network is IPv4-only and the direct endpoint is unavailable, use Supabase session pooler instead of transaction pooler for Prisma-backed services.
 
 ## GitHub Deploy
 
