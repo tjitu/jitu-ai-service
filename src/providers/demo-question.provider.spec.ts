@@ -21,6 +21,7 @@ describe("DemoQuestionProvider", () => {
     expect(drafts[0].subtestId).toBe("subtest-1");
     expect(drafts[0].subtestName).toBe("PU");
     expect(drafts[0].content).toContain("Pertanyaan");
+    expect(drafts[0].explanation).not.toMatch(/<[^>]+>/);
     expect(drafts[0].options).toHaveLength(5);
     expect(drafts[0].usage.provider).toBe("demo");
     expect(drafts[0].content).not.toBe(drafts[1].content);

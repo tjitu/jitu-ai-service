@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { BatchStatus, Prisma } from "../../generated/prisma/client";
+import { stripHtmlToText } from "../common/text";
 import { PrismaService } from "../prisma.service";
 import { AiQueueService } from "../queues/queues.service";
 import { CreateBatchDto } from "./dto/create-batch.dto";
@@ -150,13 +151,18 @@ export class BatchesService {
   async getDrafts(id: string) {
     await this.findOne(id);
 
-    return this.prisma.questionDraft.findMany({
+    const drafts = await this.prisma.questionDraft.findMany({
       where: { batchId: id },
       orderBy: { order: "asc" },
       include: {
         assets: true,
       },
     });
+
+    return drafts.map((draft) => ({
+      ...draft,
+      explanation: stripHtmlToText(draft.explanation),
+    }));
   }
 
   async refreshCounts(batchId: string) {

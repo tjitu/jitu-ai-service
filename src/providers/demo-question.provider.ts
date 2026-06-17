@@ -71,7 +71,7 @@ export class DemoQuestionProvider implements QuestionProvider {
       return {
         ...baseDraft,
         content: `<p>${scenario.stimulus}</p><p><strong>Pertanyaan:</strong> ${scenario.question}</p>`,
-        explanation: `<p>${scenario.explanation} Jadi jawaban singkatnya adalah <strong>${scenario.shortAnswer}</strong>.</p>`,
+        explanation: `${scenario.explanation} Jadi jawaban singkatnya adalah ${scenario.shortAnswer}.`,
         correctAnswer: scenario.shortAnswer,
         options: [],
         usage: this.createUsage("question_generation", input, order, 0.0024),
@@ -82,7 +82,8 @@ export class DemoQuestionProvider implements QuestionProvider {
       return {
         ...baseDraft,
         content: `<p>${scenario.stimulus}</p><p><strong>Pernyataan 1:</strong> ${scenario.trueStatement}</p><p><strong>Pernyataan 2:</strong> ${scenario.falseStatement}</p>`,
-        explanation: `<p>Pernyataan 1 sesuai dengan stimulus. Pernyataan 2 tidak tepat karena mengubah hubungan data yang diberikan. Jawaban yang benar adalah <strong>B</strong>.</p>`,
+        explanation:
+          "Pernyataan 1 sesuai dengan stimulus. Pernyataan 2 tidak tepat karena mengubah hubungan data yang diberikan. Jawaban yang benar adalah B.",
         correctAnswer: "B",
         options: [
           {
@@ -117,7 +118,7 @@ export class DemoQuestionProvider implements QuestionProvider {
     return {
       ...baseDraft,
       content: `<p>${scenario.stimulus}</p><p><strong>Pertanyaan:</strong> ${scenario.question}</p>`,
-      explanation: `<p>Jawaban paling tepat adalah <strong>${correctOption?.label}</strong>. ${scenario.explanation}</p>`,
+      explanation: `Jawaban paling tepat adalah ${correctOption?.label}. ${scenario.explanation}`,
       correctAnswer: correctOption?.label,
       options,
       usage: this.createUsage("question_generation", input, order, 0.0028),
