@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { Prisma } from "../../generated/prisma/client";
 import type { AssetKind } from "../../generated/prisma/client";
+import { stripHtmlToText } from "../common/text";
 import { PrismaService } from "../prisma.service";
 import type {
   GeneratedAsset,
@@ -99,7 +100,7 @@ export class GenerationPipelineService {
               topic: generatedDraft.topic,
               difficulty: generatedDraft.difficulty,
               content: generatedDraft.content,
-              explanation: generatedDraft.explanation,
+              explanation: stripHtmlToText(generatedDraft.explanation),
               correctAnswer: generatedDraft.correctAnswer,
               options:
                 generatedDraft.options as unknown as Prisma.InputJsonValue,

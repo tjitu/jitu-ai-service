@@ -67,8 +67,20 @@ describe("PublishService", () => {
     const { prisma } = createMocks();
     const service = new PublishService(prisma as any);
     const approvedDrafts = [
-      { id: "draft-1", status: "APPROVED", order: 1, assets: [] },
-      { id: "draft-2", status: "APPROVED", order: 2, assets: [] },
+      {
+        id: "draft-1",
+        status: "APPROVED",
+        order: 1,
+        explanation: "<p>Pembahasan <strong>satu</strong></p>",
+        assets: [],
+      },
+      {
+        id: "draft-2",
+        status: "APPROVED",
+        order: 2,
+        explanation: "<p>Pembahasan dua</p>",
+        assets: [],
+      },
     ];
     const updatedBatch = {
       id: "batch-1",
@@ -102,7 +114,16 @@ describe("PublishService", () => {
       alreadyPublished: false,
       publishedCount: 2,
       batch: updatedBatch,
-      approvedDrafts,
+      approvedDrafts: [
+        {
+          ...approvedDrafts[0],
+          explanation: "Pembahasan satu",
+        },
+        {
+          ...approvedDrafts[1],
+          explanation: "Pembahasan dua",
+        },
+      ],
     });
   });
 });

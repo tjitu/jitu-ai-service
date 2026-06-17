@@ -1,5 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "../../generated/prisma/client";
+import { stripHtmlToText } from "../common/text";
 import { PrismaService } from "../prisma.service";
 import type { QuestionProvider } from "../providers/interfaces";
 import { QUESTION_PROVIDER } from "../providers/provider.tokens";
@@ -24,7 +25,10 @@ export class DraftsService {
     });
 
     if (!draft) throw new NotFoundException("Question draft not found");
-    return draft;
+    return {
+      ...draft,
+      explanation: stripHtmlToText(draft.explanation),
+    };
   }
 
   async update(id: string, dto: UpdateDraftDto) {
@@ -34,7 +38,10 @@ export class DraftsService {
       where: { id },
       data: {
         content: dto.content,
-        explanation: dto.explanation,
+        explanation:
+          dto.explanation === undefined
+            ? undefined
+            : stripHtmlToText(dto.explanation),
         correctAnswer: dto.correctAnswer,
         options: dto.options as unknown as Prisma.InputJsonValue | undefined,
         points: dto.points,
@@ -110,7 +117,7 @@ export class DraftsService {
         subject: generated.subject,
         topic: generated.topic,
         content: generated.content,
-        explanation: generated.explanation,
+        explanation: stripHtmlToText(generated.explanation),
         correctAnswer: generated.correctAnswer,
         options: generated.options as unknown as Prisma.InputJsonValue,
         imagePrompt: generated.imagePrompt,

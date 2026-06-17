@@ -57,9 +57,7 @@ describe("DraftsService", () => {
     );
     prisma.questionDraft.findUnique.mockResolvedValue(null);
 
-    await expect(service.findOne("missing")).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.findOne("missing")).rejects.toThrow(NotFoundException);
   });
 
   it("updates editable draft fields and increments revision", async () => {
@@ -77,6 +75,7 @@ describe("DraftsService", () => {
 
     await service.update("draft-1", {
       content: "<p>Soal baru</p>",
+      explanation: "<p>Manual <strong>baru</strong></p>",
       qcNotes: "manual edit",
       points: 3,
     });
@@ -85,6 +84,7 @@ describe("DraftsService", () => {
       where: { id: "draft-1" },
       data: expect.objectContaining({
         content: "<p>Soal baru</p>",
+        explanation: "Manual baru",
         qcNotes: "manual edit",
         points: 3,
         revision: { increment: 1 },
@@ -198,6 +198,14 @@ describe("DraftsService", () => {
         totalQuestions: 1,
         questionTypes: ["PILIHAN_GANDA"],
         topic: "Pola bilangan (buat lebih sulit)",
+      }),
+    );
+    expect(prisma.questionDraft.update).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          explanation: "Pembahasan baru",
+        }),
       }),
     );
     expect(prisma.promptLog.create).toHaveBeenCalledWith({

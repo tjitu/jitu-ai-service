@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { stripHtmlToText } from "../common/text";
 import { PrismaService } from "../prisma.service";
 
 @Injectable()
@@ -40,6 +41,11 @@ export class PublishService {
       data: { status: "PUBLISHED" },
     });
 
+    const publishedDrafts = approvedDrafts.map((draft) => ({
+      ...draft,
+      explanation: stripHtmlToText(draft.explanation),
+    }));
+
     const updatedBatch = await this.prisma.generationBatch.update({
       where: { id: batchId },
       data: {
@@ -55,7 +61,7 @@ export class PublishService {
       alreadyPublished: false,
       publishedCount: approvedDrafts.length,
       batch: updatedBatch,
-      approvedDrafts,
+      approvedDrafts: publishedDrafts,
     };
   }
 }
