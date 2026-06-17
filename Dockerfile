@@ -21,5 +21,5 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/generated ./generated
-EXPOSE 3010
+EXPOSE 8080
 CMD ["sh", "-c", "node dist/${APP_ENTRY}.js"]

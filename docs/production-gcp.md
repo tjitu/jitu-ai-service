@@ -15,12 +15,59 @@ Use `.env.production.example` as the Cloud Run variable checklist.
 For the API service:
 
 - `HOST=0.0.0.0`
-- `PORT=3010`
+- `PORT=8080`
 - `DATABASE_URL=postgresql://...sslmode=require`
 - `INTERNAL_API_KEY` must match backend `AI_SERVICE_INTERNAL_API_KEY`
 - `AI_PROVIDER=demo`
 - `DEMO_ASSET_MODE=placeholder`
 - `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+- `REDIS_URL` for BullMQ queue support
+
+## One-time GCP Setup
+
+Create these before running the GitHub workflow:
+
+- Cloud Run service: `jitu-ai-service`
+- Artifact Registry Docker repository, for example `jitu`
+- GitHub Workload Identity Federation provider
+- GitHub deploy service account with Cloud Run Admin, Artifact Registry Writer, Secret Manager Secret Accessor, and Service Account User permissions
+- Managed Redis compatible with BullMQ, for example Memorystore or Upstash
+- GCP Secret Manager secrets listed below
+
+Required GitHub repository variables:
+
+```text
+GCP_PROJECT_ID=your-gcp-project-id
+GCP_REGION=asia-southeast2
+GCP_WORKLOAD_IDENTITY_PROVIDER=projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/jitu-ai-service
+GCP_SERVICE_ACCOUNT=github-deploy@your-gcp-project-id.iam.gserviceaccount.com
+ARTIFACT_REGISTRY_REPOSITORY=jitu
+AI_CLOUD_RUN_SERVICE=jitu-ai-service
+BACKEND_URL=https://YOUR_BACKEND_CLOUD_RUN_URL
+```
+
+Required GCP Secret Manager secrets:
+
+```text
+ai-database-url
+ai-redis-url
+ai-internal-api-key
+cloudinary-cloud-name
+cloudinary-api-key
+cloudinary-api-secret
+```
+
+The value of `ai-internal-api-key` must be exactly the same secret used by the backend as `AI_SERVICE_INTERNAL_API_KEY`.
+
+## GitHub Deploy
+
+After variables and secrets are ready, run:
+
+```text
+GitHub Actions -> Deploy AI Service to Cloud Run -> Run workflow
+```
+
+The workflow builds a Docker image, pushes it to Artifact Registry, runs `pnpm prisma migrate deploy` against Supabase, and deploys the image to Cloud Run.
 
 For a future async worker:
 
@@ -37,7 +84,7 @@ gcloud run deploy jitu-ai-service \
   --region asia-southeast2 \
   --platform managed \
   --no-allow-unauthenticated \
-  --port 3010
+  --port 8080
 ```
 
 The backend authenticates to this service with `x-internal-api-key`. If Cloud Run IAM is enabled, also give the backend service account permission to invoke the AI service.

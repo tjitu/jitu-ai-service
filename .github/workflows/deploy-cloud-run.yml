@@ -1,0 +1,106 @@
+name: Deploy AI Service to Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_migrations:
+        description: Run Prisma migrations before deploying
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-ai-service
+  cancel-in-progress: false
+
+env:
+  IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REGISTRY_REPOSITORY }}/jitu-ai-service:${{ github.sha }}
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test --runInBand
+
+      - name: Authenticate Docker to Artifact Registry
+        run: gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+
+      - name: Build image
+        run: docker build --tag "$IMAGE" .
+
+      - name: Push image
+        run: docker push "$IMAGE"
+
+      - name: Run Prisma migrations
+        if: ${{ inputs.run_migrations }}
+        run: |
+          DATABASE_URL="$(gcloud secrets versions access latest --secret=ai-database-url --project="${{ vars.GCP_PROJECT_ID }}")" pnpm prisma migrate deploy
+
+      - name: Deploy Cloud Run service
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          region: ${{ vars.GCP_REGION }}
+          service: ${{ vars.AI_CLOUD_RUN_SERVICE }}
+          image: ${{ env.IMAGE }}
+          env_vars: |-
+            NODE_ENV=production
+            HOST=0.0.0.0
+            PORT=8080
+            APP_ENTRY=main
+            AI_PROVIDER=demo
+            DEMO_ASSET_MODE=placeholder
+            SWAGGER_ENABLED=false
+            CORS_ORIGIN=${{ vars.BACKEND_URL }}
+          secrets: |-
+            DATABASE_URL=ai-database-url:latest
+            REDIS_URL=ai-redis-url:latest
+            INTERNAL_API_KEY=ai-internal-api-key:latest
+            CLOUDINARY_NAME=cloudinary-cloud-name:latest
+            CLOUDINARY_API_KEY=cloudinary-api-key:latest
+            CLOUDINARY_API_SECRET=cloudinary-api-secret:latest
+          flags: >-
+            --port=8080
+            --memory=1Gi
+            --cpu=1
+            --min-instances=0
+            --max-instances=5
+            --timeout=900
+
+      - name: Print service URL
+        run: echo "${{ steps.deploy.outputs.url }}"

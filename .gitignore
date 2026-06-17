@@ -5,3 +5,6 @@ coverage
 .env.local
 .DS_Store
 generated
+
+# Google GitHub Actions auth temporary credentials
+gha-creds-*.json
